@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Expenses | SmartSpend AI{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <div class="section-header">
+      <h1>Expenses</h1>
+      <a class="button-link" href="{{ url_for('finance.add_expense') }}">Add expense</a>
+    </div>
+
+    {% if expenses %}
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Amount</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for expense in expenses %}
+            <tr>
+              <td>{{ expense.title }}</td>
+              <td>{{ expense.category.name }}</td>
+              <td>{{ expense.amount }}</td>
+              <td>{{ expense.date }}</td>
+              <td class="actions">
+                <a href="{{ url_for('finance.edit_expense', expense_id=expense.id) }}">Edit</a>
+                <form method="post" action="{{ url_for('finance.delete_expense', expense_id=expense.id) }}">
+                  <button type="submit" class="link-button">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No expenses yet. Create expense categories first, then add spending records.</p>
+    {% endif %}
+  </section>
+{% endblock %}

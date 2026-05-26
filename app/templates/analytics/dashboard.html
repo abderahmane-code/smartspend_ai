@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | SmartSpend AI{% endblock %}
+
+{% block content %}
+  <section class="dashboard">
+    <div class="section-header">
+      <div>
+        <p class="eyebrow">Current month</p>
+        <h1>Financial dashboard</h1>
+      </div>
+      <span class="status-pill {{ summary.financial_status|lower|replace(' ', '-') }}">
+        {{ summary.financial_status }}
+      </span>
+    </div>
+
+    <div class="metric-grid">
+      <div class="metric-card waste-score-card">
+        <span>Waste score</span>
+        <strong>{{ summary.waste_analysis.waste_score }}/100</strong>
+      </div>
+      <div class="metric-card">
+        <span>Risk level</span>
+        <strong class="risk-text {{ summary.waste_analysis.risk_level }}">
+          {{ summary.waste_analysis.risk_level }}
+        </strong>
+      </div>
+      <div class="metric-card">
+        <span>Estimated savings</span>
+        <strong>{{ summary.waste_analysis.estimated_monthly_savings }}</strong>
+      </div>
+      <div class="metric-card">
+        <span>Total income</span>
+        <strong>{{ summary.total_income }}</strong>
+      </div>
+      <div class="metric-card">
+        <span>Total expenses</span>
+        <strong>{{ summary.total_expenses }}</strong>
+      </div>
+      <div class="metric-card">
+        <span>Remaining balance</span>
+        <strong>{{ summary.remaining_balance }}</strong>
+      </div>
+      <div class="metric-card">
+        <span>Savings rate</span>
+        <strong>{{ summary.savings_rate }}%</strong>
+      </div>
+      <div class="metric-card">
+        <span>Expense records</span>
+        <strong>{{ summary.expense_count }}</strong>
+      </div>
+      <div class="metric-card">
+        <span>Income records</span>
+        <strong>{{ summary.income_count }}</strong>
+      </div>
+      <div class="metric-card">
+        <span>Monthly budget</span>
+        <strong>{{ summary.total_budget }}</strong>
+      </div>
+      <div class="metric-card">
+        <span>Budget used</span>
+        {% if summary.has_budget %}
+          <strong>{{ summary.budget_used_percentage }}%</strong>
+        {% else %}
+          <strong>No budget</strong>
+        {% endif %}
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="section-header">
+        <h2>Waste detection insights</h2>
+        <span class="status-pill {{ summary.waste_analysis.risk_level }}">
+          {{ summary.waste_analysis.risk_level }} risk
+        </span>
+      </div>
+      <p class="disclaimer">
+        These insights are educational and decision-support only, not professional financial advice.
+      </p>
+
+      {% if summary.waste_analysis.detected_problems %}
+        <div class="problem-list">
+          {% for problem in summary.waste_analysis.detected_problems %}
+            <article class="problem-item {{ problem.severity }}">
+              <div>
+                <span class="problem-code">{{ problem.code }}</span>
+                <h3>{{ problem.title }}</h3>
+                <p>{{ problem.description }}</p>
+                <p><strong>Action:</strong> {{ problem.recommendation }}</p>
+              </div>
+              <span class="problem-severity">{{ problem.severity }}</span>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p>No major waste problems detected for this month.</p>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>Smart recommendations</h2>
+      <ul class="recommendation-list">
+        {% for recommendation in summary.waste_analysis.smart_recommendations %}
+          <li>{{ recommendation }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    {% if not summary.has_budget %}
+      <p class="empty-note">No monthly budget exists for this month. Add budgets to track usage.</p>
+    {% endif %}
+
+    <div class="dashboard-grid">
+      <section class="panel">
+        <h2>Expenses by category</h2>
+        {% if summary.top_categories %}
+          <div class="chart-box">
+            <canvas id="expensesByCategoryChart"></canvas>
+          </div>
+        {% else %}
+          <p>No expense data for this month.</p>
+        {% endif %}
+      </section>
+
+      <section class="panel">
+        <h2>Income vs expenses</h2>
+        <div class="chart-box">
+          <canvas id="incomeExpenseChart"></canvas>
+        </div>
+      </section>
+    </div>
+
+    <div class="dashboard-grid">
+      <section class="panel">
+        <h2>Top spending categories</h2>
+        {% if summary.top_categories %}
+          <table class="data-table">
+            <tbody>
+              {% for category in summary.top_categories %}
+                <tr>
+                  <td>{{ category.name }}</td>
+                  <td>{{ category.total }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p>No spending categories yet.</p>
+        {% endif %}
+      </section>
+
+      <section class="panel">
+        <h2>Recent expenses</h2>
+        {% if summary.recent_expenses %}
+          <table class="data-table">
+            <tbody>
+              {% for expense in summary.recent_expenses %}
+                <tr>
+                  <td>{{ expense.title }}</td>
+                  <td>{{ expense.amount }}</td>
+                  <td>{{ expense.date }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p>No recent expenses.</p>
+        {% endif %}
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Recent income</h2>
+      {% if summary.recent_income %}
+        <table class="data-table">
+          <tbody>
+            {% for income in summary.recent_income %}
+              <tr>
+                <td>{{ income.source }}</td>
+                <td>{{ income.amount }}</td>
+                <td>{{ income.date }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p>No recent income.</p>
+      {% endif %}
+    </section>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const expenseChart = {{ summary.expense_chart|tojson }};
+    const incomeExpenseChart = {{ summary.income_expense_chart|tojson }};
+
+    if (expenseChart.labels.length > 0) {
+      new Chart(document.getElementById("expensesByCategoryChart"), {
+        type: "doughnut",
+        data: {
+          labels: expenseChart.labels,
+          datasets: [{ data: expenseChart.values }]
+        }
+      });
+    }
+
+    new Chart(document.getElementById("incomeExpenseChart"), {
+      type: "bar",
+      data: {
+        labels: incomeExpenseChart.labels,
+        datasets: [{ label: "Current month", data: incomeExpenseChart.values }]
+      },
+      options: {
+        scales: { y: { beginAtZero: true } },
+        plugins: { legend: { display: false } }
+      }
+    });
+  </script>
+{% endblock %}

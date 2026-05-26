@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Add Category | SmartSpend AI{% endblock %}
+
+{% block content %}
+  <section class="auth-panel">
+    <h1>Add category</h1>
+    <form method="post" class="form">
+      <label>
+        Name
+        <input type="text" name="name" required>
+      </label>
+
+      <label>
+        Type
+        <select name="type" required>
+          <option value="expense">expense</option>
+          <option value="income">income</option>
+        </select>
+      </label>
+
+      <button type="submit">Save category</button>
+    </form>
+  </section>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Budget Form | SmartSpend AI{% endblock %}
+
+{% block content %}
+  <section class="auth-panel">
+    <h1>{% if budget %}Edit budget{% else %}Add budget{% endif %}</h1>
+
+    {% if categories %}
+      <form method="post" class="form">
+        <label>
+          Category
+          <select name="category_id" required>
+            {% for category in categories %}
+              <option value="{{ category.id }}" {% if budget and budget.category_id == category.id %}selected{% endif %}>
+                {{ category.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label>
+          Monthly limit
+          <input type="number" name="monthly_limit" min="0.01" step="0.01" value="{{ budget.monthly_limit if budget else '' }}" required>
+        </label>
+
+        <label>
+          Month
+          <input type="number" name="month" min="1" max="12" value="{{ budget.month if budget else '' }}" required>
+        </label>
+
+        <label>
+          Year
+          <input type="number" name="year" min="2000" max="2100" value="{{ budget.year if budget else '' }}" required>
+        </label>
+
+        <button type="submit">Save budget</button>
+      </form>
+    {% else %}
+      <p>No expense categories yet. Create categories first before adding budgets.</p>
+      <a class="button-link" href="{{ url_for('finance.add_category') }}">Add category</a>
+    {% endif %}
+  </section>
+{% endblock %}

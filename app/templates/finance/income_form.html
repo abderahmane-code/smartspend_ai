@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Income Form | SmartSpend AI{% endblock %}
+
+{% block content %}
+  <section class="auth-panel">
+    <h1>{% if income_record %}Edit income{% else %}Add income{% endif %}</h1>
+    <form method="post" class="form">
+      <label>
+        Source
+        <input type="text" name="source" value="{{ income_record.source if income_record else '' }}" required>
+      </label>
+
+      <label>
+        Amount
+        <input type="number" name="amount" min="0.01" step="0.01" value="{{ income_record.amount if income_record else '' }}" required>
+      </label>
+
+      <label>
+        Date
+        <input type="date" name="date" value="{{ income_record.date if income_record else '' }}">
+      </label>
+
+      <label>
+        Note
+        <textarea name="note" rows="3">{{ income_record.note if income_record else '' }}</textarea>
+      </label>
+
+      <button type="submit">Save income</button>
+    </form>
+  </section>
+{% endblock %}

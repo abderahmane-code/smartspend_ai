@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}SmartSpend AI{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="nav">
+        <a class="brand" href="{{ url_for('index') }}">SmartSpend AI</a>
+        <div class="nav-links">
+          {% if current_user.is_authenticated %}
+            <span class="role-badge">{{ current_user.role }}</span>
+            <a href="{{ url_for('analytics.dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('finance.categories') }}">Categories</a>
+            <a href="{{ url_for('finance.income') }}">Income</a>
+            <a href="{{ url_for('finance.expenses') }}">Expenses</a>
+            <a href="{{ url_for('budgets.budgets') }}">Budgets</a>
+            <a href="{{ url_for('profile') }}">Profile</a>
+            <a href="{{ url_for('auth.logout') }}">Logout</a>
+          {% else %}
+            <a href="{{ url_for('auth.login') }}">Login</a>
+            <a href="{{ url_for('auth.register') }}">Register</a>
+          {% endif %}
+        </div>
+      </nav>
+    </header>
+
+    <main class="page">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="messages">
+            {% for category, message in messages %}
+              <div class="message {{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  </body>
+</html>

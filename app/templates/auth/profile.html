@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Profile | SmartSpend AI{% endblock %}
+
+{% block content %}
+  <section class="auth-panel">
+    <h1>Profile</h1>
+    <dl class="profile-list">
+      <dt>Full name</dt>
+      <dd>{{ current_user.full_name }}</dd>
+      <dt>Email</dt>
+      <dd>{{ current_user.email }}</dd>
+      <dt>Role</dt>
+      <dd>{{ current_user.role }}</dd>
+    </dl>
+  </section>
+{% endblock %}

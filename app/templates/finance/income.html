@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Income | SmartSpend AI{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <div class="section-header">
+      <h1>Income</h1>
+      <a class="button-link" href="{{ url_for('finance.add_income') }}">Add income</a>
+    </div>
+
+    {% if income_records %}
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Source</th>
+            <th>Amount</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for income in income_records %}
+            <tr>
+              <td>{{ income.source }}</td>
+              <td>{{ income.amount }}</td>
+              <td>{{ income.date }}</td>
+              <td class="actions">
+                <a href="{{ url_for('finance.edit_income', income_id=income.id) }}">Edit</a>
+                <form method="post" action="{{ url_for('finance.delete_income', income_id=income.id) }}">
+                  <button type="submit" class="link-button">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No income records yet.</p>
+    {% endif %}
+  </section>
+{% endblock %}

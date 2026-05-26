@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Categories | SmartSpend AI{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <div class="section-header">
+      <h1>Categories</h1>
+      <a class="button-link" href="{{ url_for('finance.add_category') }}">Add category</a>
+    </div>
+
+    {% if categories %}
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for category in categories %}
+            <tr>
+              <td>{{ category.name }}</td>
+              <td>{{ category.type }}</td>
+              <td>
+                <form method="post" action="{{ url_for('finance.delete_category', category_id=category.id) }}">
+                  <button type="submit" class="link-button">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No categories yet. Create categories first so expenses and budgets can be organized.</p>
+    {% endif %}
+  </section>
+{% endblock %}
